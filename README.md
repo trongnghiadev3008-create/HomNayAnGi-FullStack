@@ -26,7 +26,7 @@
 3. [Kiến trúc hệ thống & Sơ đồ trực quan (Mermaid Diagrams)](#3-kiến-trúc-hệ-thống--sơ-đồ-trực-quan-mermaid-diagrams)
 4. [Đặc tả RESTful API chính](#4-đặc-tả-restful-api-chính)
 5. [Cấu trúc Monorepo & Hướng dẫn cài đặt (Getting Started)](#5-cấu-trúc-monorepo--hướng-dẫn-cài-đặt-getting-started)
-6. [So sánh Thiết kế (Figma) vs. Sản phẩm Thực tế (Actual App)](#6-so-sánh-thiết-kế-figma-vs-sản-phẩm-thực-tế-actual-app)
+6. [🎨 So sánh Thiết kế (Figma) vs. Sản phẩm Thực tế (Actual App)](#6--so-sánh-thiết-kế-figma-vs-sản-phẩm-thực-tế-actual-app)
 7. [Thư viện Giao diện Toàn hệ thống (Full System UI Gallery)](#7-thư-viện-giao-diện-toàn-hệ-thống-full-system-ui-gallery)
 8. [Thông tin nhóm thực hiện & Phân công nhiệm vụ](#8-thông-tin-nhóm-thực-hiện--phân-công-nhiệm-vụ)
 
@@ -253,7 +253,7 @@ HomNayAnGi-FullStack/
 ├── docs/                               # 📚 PHÂN HỆ 4: Tài liệu phân tích & Thư viện Hình ảnh
 │   ├── images/
 │   │   ├── actual/                     # 10 ảnh chụp màn hình thiết bị Android thực tế (.jpg)
-│   │   ├── figma/                      # 4 sơ đồ khung dây thiết kế cơ sở (.svg)
+│   │   ├── figma/                      # Bộ ảnh thiết kế giao diện Figma gốc (.jpg / .png)
 │   │   └── web-admin-*.png             # Ảnh chụp giao diện hệ thống Web Admin trên Vercel
 │   └── 01-de-tai-y-tuong-phan-tich.md  # Tài liệu nghiên cứu đề tài, Persona, SWOT & đặc tả màn hình
 │
@@ -303,96 +303,130 @@ npm run dev
 
 ---
 
-## 6. So sánh Thiết kế (Figma) vs. Sản phẩm Thực tế (Actual App)
+## 6. 🎨 So sánh Thiết kế (Figma) vs. Sản phẩm Thực tế (Actual App)
 
-Nhằm đánh giá mức độ hiện thực hóa từ bản phác thảo khung dây (*Low-Fidelity Wireframe*) sang ứng dụng thương mại hoàn chỉnh trên thiết bị Android thật, nhóm tiến hành đo lường các chỉ số đối chiếu kỹ thuật:
+Nhằm đánh giá khách quan mức độ hiện thực hóa từ bản thiết kế giao diện gốc trên **Figma** sang ứng dụng Android thương mại vận hành thực tế trên thiết bị thật, nhóm tổng hợp bảng chỉ số nghiệm thu và đối chiếu trực quan 1–1 trên **6 phân cảnh cốt lõi**:
 
 <div align="center">
 
-| Tiêu chí đánh giá nghiệm thu | Chỉ số đạt được | Minh chứng kỹ thuật đạt được trên bản Build thực tế |
+| Chỉ số nghiệm thu | Kết quả đạt được | Minh chứng kỹ thuật trên bản Build thực tế |
 | :--- | :---: | :--- |
-| **UI Fidelity** *(Độ trung thực & thẩm mỹ giao diện)* | **95%** | Nâng cấp toàn diện từ khung dây đơn sắc lên ngôn ngữ **Luxury Dark (`#121212`) & Royal Gold (`#D4AF37`)**, tích hợp viền phát sáng theo độ hiếm Gacha và tải ảnh món ăn thực tế sắc nét qua `Coil` + Custom `User-Agent`. |
-| **Functional Completeness** *(Độ hoàn thiện chức năng)* | **100%** | Hoàn thành trọn vẹn 100% luồng nghiệp vụ: Đăng nhập Email/Google (Firebase + JWT), Vòng quay Loot Box 5 bậc độ hiếm, Lọc 365 món (nhóm/ngân sách/món chay), Yêu thích, Lịch sử Cloud và Deep Link Google Maps / GrabFood. |
-| **Cloud Sync & Cross-Platform Consistency** | **100%** | Đồng bộ hai chiều thời gian thực giữa **Android App**, **Render RESTful API**, **Neon PostgreSQL** và **Vercel Web Admin**. |
+| **UI Fidelity** *(Độ trung thực & thẩm mỹ giao diện)* | **95%** | Bảo toàn nhất quán ngôn ngữ **Luxury Dark (`#121212`) & Royal Gold (`#D4AF37`)**, hệ thống phân cấp Typography, bo góc thẻ vật phẩm và nâng cấp nhận diện linh vật đầu bếp Capybara 3D. |
+| **Functional Completeness** *(Độ hoàn thiện chức năng)* | **100%** | Hiện thực hóa trọn vẹn 100% luồng nghiệp vụ: OAuth 2.0 Google Sign-In, Firebase Auth, Vòng quay Gacha 5 bậc độ hiếm, Instant Filter, Yêu thích, Lịch sử Cloud và Deep Link Google Maps / GrabFood. |
+| **Dữ liệu thực tế** *(Production Dataset)* | **365 món ăn** | Đồng bộ trực tiếp **365 món ăn Việt Nam** từ cơ sở dữ liệu đám mây **Neon PostgreSQL** kèm hình ảnh CDN thực tế, giá tham khảo, điểm đánh giá và địa chỉ nhà hàng tại TP.HCM. |
 
 </div>
 
-### Bảng đối chiếu trực quan song song (Wireframe vs. Actual Android Build)
+### Bảng đối chiếu 1–1: Thiết kế Figma gốc vs. Ứng dụng Android Thực tế
 
 <table>
   <thead>
     <tr>
-      <th width="26%" align="center">📐 Khung dây Thiết kế (Figma Wireframe)</th>
-      <th width="26%" align="center">📱 Sản phẩm Thực tế (Actual Android App)</th>
-      <th width="48%" align="left">🔬 Phân tích nâng cấp UI/UX & Kỹ thuật thực thi</th>
+      <th width="25%" align="center">🎨 Thiết kế Figma Gốc</th>
+      <th width="25%" align="center">📱 App Android Thực tế</th>
+      <th width="50%" align="left">🔬 Phân tích cải tiến UX &amp; Kỹ thuật thực thi</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td align="center">
-        <img src="docs/images/figma/wireframe-login.svg" alt="Figma Wireframe Login" width="210" />
-        <br/><sub><em>Wireframe 01: Khung đăng nhập cơ sở</em></sub>
+        <img src="docs/images/figma/figma-01-welcome.jpg" alt="Figma 01 - Welcome Screen" width="190" />
+        <br/><sub><em><code>figma-01-welcome.jpg</code></em></sub>
       </td>
       <td align="center">
-        <img src="docs/images/actual/app-login.jpg" alt="Actual Android Login Screen" width="210" />
-        <br/><sub><em>Thực tế: Màn hình Đăng nhập Hội viên</em></sub>
+        <img src="docs/images/actual/app-welcome.jpg" alt="Actual 01 - Welcome Screen" width="190" />
+        <br/><sub><em><code>app-welcome.jpg</code></em></sub>
       </td>
       <td>
-        <strong>1. Luồng Xác thực Hội viên Ẩm thực (Auth Flow)</strong>
+        <strong>1. Màn hình Chào &amp; Xác thực (Welcome &amp; Onboarding Gate)</strong>
         <ul>
-          <li><strong>Nâng cấp thị giác:</strong> Chuyển từ ô giữ chỗ sang biểu tượng linh vật đầu bếp Capybara viền vàng kim, nút CTA chuyển sắc <em>Metallic Gold Gradient</em> nổi bật trên nền tối sâu.</li>
-          <li><strong>Hoàn thiện kỹ thuật:</strong> Tích hợp đồng thời đăng nhập Email/Password, xác thực một chạm <strong>Google Sign-In (Firebase Auth)</strong>, chế độ Khách (Guest Mode) và cơ chế tự động ánh xạ <code>POST /api/auth/firebase-sync</code> nhận JWT Token.</li>
+          <li><strong>Cải tiến nhận diện &amp; UX:</strong> Nâng cấp biểu trưng thương hiệu từ icon lồng bàn đơn nét sang <strong>linh vật đầu bếp Capybara 3D</strong> sống động trên nền tối sang trọng (chuyển từ nền sáng ở đầu trang Figma sang Dark Mode đồng bộ toàn ứng dụng, giảm chói mắt).</li>
+          <li><strong>Kỹ thuật thực thi:</strong> Giữ nguyên đầy đủ tổ hợp nút <em>Đăng nhập</em>, <em>Tạo tài khoản</em>, xác thực một chạm <strong>Google Sign-In (OAuth 2.0)</strong>, chế độ <strong>Khách (Guest Mode)</strong> và kệ 3 món ăn gợi ý nổi bật lấy trực tiếp từ kho dữ liệu thực.</li>
         </ul>
       </td>
     </tr>
     <tr>
       <td align="center">
-        <img src="docs/images/figma/wireframe-gacha.svg" alt="Figma Wireframe Gacha Home" width="210" />
-        <br/><sub><em>Wireframe 02: Bố cục Vòng quay Loot Box</em></sub>
+        <img src="docs/images/figma/figma-02-login.png" alt="Figma 02 - Login Screen" width="190" />
+        <br/><sub><em><code>figma-02-login.png</code></em></sub>
       </td>
       <td align="center">
-        <img src="docs/images/actual/app-gacha-home.jpg" alt="Actual Android Gacha Home Screen" width="210" />
-        <br/><sub><em>Thực tế: Hòm Vật Phẩm Ẩm Thực</em></sub>
+        <img src="docs/images/actual/app-login.jpg" alt="Actual 02 - Login Screen" width="190" />
+        <br/><sub><em><code>app-login.jpg</code></em></sub>
       </td>
       <td>
-        <strong>2. Trang chủ &amp; Vòng quay Loot Box Ẩm thực</strong>
+        <strong>2. Đăng nhập &amp; Đăng ký Hội viên (Member Authentication)</strong>
         <ul>
-          <li><strong>Nâng cấp thị giác:</strong> Hiện thực hóa băng chuyền mở hòm phong cách CS2 với vạch kim chỉ tâm vàng kim, huy hiệu độ hiếm trực tiếp trên từng thẻ món, nút bật/tắt âm thanh hiệu ứng và truy cập nhanh lịch sử ở góc phải trên.</li>
-          <li><strong>Hoàn thiện kỹ thuật:</strong> Bộ chọn nhanh 4 nhóm bữa ăn + Dropdown giới hạn ngân sách lọc trực tiếp kho vật phẩm khả dụng (ví dụ: <code>149 vật phẩm khả dụng</code> thuộc nhóm <em>Bữa chính</em>) kèm lưới xem trước <em>"Trong kho có gì?"</em>.</li>
+          <li><strong>Cải tiến UX:</strong> Tối ưu biểu mẫu nhập liệu theo chuẩn <strong>Android Material 3 / Jetpack Compose</strong>, loại bỏ thanh tiêu đề thừa (<em>"Chi Tiết Món Ăn"</em> trên bản nháp Figma) để thay bằng thanh điều hướng chuẩn <strong>ĐĂNG NHẬP HỘI VIÊN</strong> rõ ràng, dễ thao tác một tay.</li>
+          <li><strong>Kỹ thuật thực thi:</strong> Tích hợp xác thực bảo mật <strong>Firebase Authentication</strong> kết hợp đồng bộ <code>POST /api/auth/firebase-sync</code> cấp phát <code>JWT Access Token</code> và lưu trữ phiên an toàn qua <code>AuthInterceptor</code>.</li>
         </ul>
       </td>
     </tr>
     <tr>
       <td align="center">
-        <img src="docs/images/figma/wireframe-explore.svg" alt="Figma Wireframe Explore Filter" width="210" />
-        <br/><sub><em>Wireframe 03: Khung lọc đa tiêu chí</em></sub>
+        <img src="docs/images/figma/figma-04-gacha-home.jpg" alt="Figma 04 - Gacha Home CS2" width="190" />
+        <br/><sub><em><code>figma-04-gacha-home.jpg</code></em></sub>
       </td>
       <td align="center">
-        <img src="docs/images/actual/app-explore-filter.jpg" alt="Actual Android Explore Filter Screen" width="210" />
-        <br/><sub><em>Thực tế: Khám phá &amp; Lọc 365 món ăn</em></sub>
+        <img src="docs/images/actual/app-gacha-home.jpg" alt="Actual 04 - Gacha Home" width="190" />
+        <br/><sub><em><code>app-gacha-home.jpg</code></em></sub>
       </td>
       <td>
-        <strong>3. Khám phá Kho 365 Món &amp; Bộ lọc Khẩu vị</strong>
+        <strong>3. Hòm Vật Phẩm &amp; Vòng quay CS2 (Loot Box Roulette)</strong>
         <ul>
-          <li><strong>Nâng cấp thị giác:</strong> Tối ưu hệ thống Chip lọc 2 tầng (Nhóm chính &amp; Phân loại chi tiết), thanh trượt <strong>Ngân Sách Tối Đa</strong> vàng kim trực quan (<code>15.000đ – 300.000đ</code>) và công tắc lọc nhanh <strong>Chỉ món Chay</strong>.</li>
-          <li><strong>Hoàn thiện kỹ thuật:</strong> Phản hồi tức thời trên tập dữ liệu <strong>365 món ăn</strong> đồng bộ từ PostgreSQL, hiển thị đầy đủ ảnh món ăn thực tế, địa chỉ quán tại TP.HCM, điểm sao đánh giá và nút thả tim yêu thích.</li>
+          <li><strong>Cải tiến UX:</strong> Giữ nguyên 100% linh hồn của cơ chế <strong>hòm quay ngang có kim chỉ vàng tâm điểm kiểu CS2</strong>, đồng thời bổ sung bộ lọc nhanh 4 nhóm bữa ăn (<em>Bữa chính, Đồ uống, Ăn vặt, Món nhậu</em>) và bộ chọn Ngân sách ngay dưới vòng quay.</li>
+          <li><strong>Kỹ thuật thực thi:</strong> Thay thế dữ liệu mẫu tĩnh bằng <strong>kho 365 món ăn thực tế từ PostgreSQL</strong> (tự động đếm số vật phẩm khả dụng theo nhóm, ví dụ <code>149 món</code> Bữa chính), kèm hiệu ứng âm thanh và rung phản hồi xúc giác (<em>Haptic Feedback</em>).</li>
         </ul>
       </td>
     </tr>
     <tr>
       <td align="center">
-        <img src="docs/images/figma/wireframe-result.svg" alt="Figma Wireframe Result Modal" width="210" />
-        <br/><sub><em>Wireframe 04: Hộp thoại trúng thưởng</em></sub>
+        <img src="docs/images/figma/figma-04-result.png" alt="Figma 04 - Spin Result" width="190" />
+        <br/><sub><em><code>figma-04-result.png</code></em></sub>
       </td>
       <td align="center">
-        <img src="docs/images/actual/app-gacha-result.jpg" alt="Actual Android Gacha Result Modal" width="210" />
-        <br/><sub><em>Thực tế: Modal Vật Phẩm Khai Mở</em></sub>
+        <img src="docs/images/actual/app-gacha-result.jpg" alt="Actual 06 - Gacha Result Modal" width="190" />
+        <br/><sub><em><code>app-gacha-result.jpg</code></em></sub>
       </td>
       <td>
-        <strong>4. Hộp thoại Công bố Kết quả Gacha &amp; Hành động Đặt món</strong>
+        <strong>4. Kết quả Khai mở &amp; Bản đồ Đặt món (Spin Result &amp; Deep Links)</strong>
         <ul>
-          <li><strong>Nâng cấp thị giác:</strong> Viền phát sáng động theo màu bậc độ hiếm trúng thưởng (xanh ngọc <code>ĐỘ HIẾM: HIẾM</code> cho món <em>Nem nướng</em>), trình bày rõ giá tham khảo, điểm đánh giá và thẻ địa chỉ nhà hàng gợi ý.</li>
-          <li><strong>Hoàn thiện kỹ thuật:</strong> Tự động ghi nhận lượt mở hòm lên Cloud (<code>SpinHistory</code>), tích hợp Deep Link mở thẳng <strong>Google Maps</strong> tìm đường tới quán, mở ứng dụng <strong>GrabFood</strong> hoặc quay tiếp lượt mới chỉ với 1 chạm.</li>
+          <li><strong>Cải tiến UX:</strong> Chuyển đổi từ trang kết quả tách rời sang <strong>Popup Modal nổi viền phát sáng theo bậc độ hiếm</strong> (<code>ĐỘ HIẾM: HIẾM</code>), giúp giữ nguyên ngữ cảnh vòng quay phía sau để người dùng có thể nhấn <em>Khai mở lần nữa</em> tức thì mà không phải điều hướng lùi trang.</li>
+          <li><strong>Kỹ thuật thực thi:</strong> Hiển thị địa chỉ nhà hàng thực tế tại TP.HCM và kết nối Intent trực tiếp sang <strong>Google Maps</strong> (chỉ đường tới quán) cùng ứng dụng <strong>GrabFood</strong> để hoàn tất quyết định ăn uống.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <img src="docs/images/figma/figma-06-explore-filter.jpg" alt="Figma 06 - Explore Filter" width="190" />
+        <br/><sub><em><code>figma-06-explore-filter.jpg</code></em></sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-explore-filter.jpg" alt="Actual 07 - Instant Explore Filter" width="190" />
+        <br/><sub><em><code>app-explore-filter.jpg</code></em></sub>
+      </td>
+      <td>
+        <strong>5. Khám phá &amp; Lọc gu 365 món (Instant Filter Discovery)</strong>
+        <ul>
+          <li><strong>Cải tiến UX:</strong> Gộp 2 màn hình rời rạc trên Figma (<em>06. Chọn Gu</em> &amp; <em>07. Món Hợp Gu</em>) thành <strong>1 màn hình Lọc tức thì (Instant Filter)</strong> duy nhất, giảm 50% số bước nhấp chuột và cập nhật danh sách kết quả ngay khi người dùng kéo thanh trượt.</li>
+          <li><strong>Kỹ thuật thực thi:</strong> Tích hợp thanh trượt ngân sách mượt mà từ <code>15.000đ – 300.000đ</code>, bộ Chip phân loại 2 cấp và công tắc lọc nhanh <strong>Chỉ món Chay</strong> phản hồi thời gian thực trên tập <strong>365 món ăn</strong>.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <img src="docs/images/figma/figma-06-profile.png" alt="Figma 06 - User Profile" width="190" />
+        <br/><sub><em><code>figma-06-profile.png</code></em></sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-profile.jpg" alt="Actual 10 - User Profile" width="190" />
+        <br/><sub><em><code>app-profile.jpg</code></em></sub>
+      </td>
+      <td>
+        <strong>6. Hồ sơ Hội viên Vàng &amp; Lịch sử (Cloud Profile &amp; Sync)</strong>
+        <ul>
+          <li><strong>Cải tiến UX:</strong> Tinh gọn các mục cấu hình giả lập trên Figma để tập trung vào thẻ định danh <strong>Hội viên Vàng (Gold Member)</strong>, 2 thẻ KPI trọng tâm (<em>Món yêu thích</em>, <em>Lần quay món</em>) và lối tắt điều hướng nhanh sang bộ sưu tập cá nhân.</li>
+          <li><strong>Kỹ thuật thực thi:</strong> Đồng bộ hai chiều thời gian thực chỉ số lượt quay (<code>SpinHistory</code>) và danh sách yêu thích (<code>Favorite</code>) với <strong>Cloud Database PostgreSQL</strong> qua <code>GET /api/user/profile</code> &amp; <code>POST /api/user/sync-state</code>, kèm tính năng xóa tài khoản chuẩn Google Play.</li>
         </ul>
       </td>
     </tr>
