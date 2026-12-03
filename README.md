@@ -516,9 +516,9 @@ Nhằm đánh giá khách quan mức độ hiện thực hóa từ bản thiết
 
 | STT | Họ và tên | MSSV | Vai trò & Hạng mục phụ trách chính | GitHub Profile |
 | :-: | :--- | :---: | :--- | :--- |
-| **1** | **Lương Trọng Nghĩa** | `087206014598` | **Nhóm trưởng • Full-Stack Architect & Mobile Lead**<br>Thiết kế kiến trúc tổng thể, phát triển ứng dụng Android (Kotlin/Jetpack Compose), tích hợp Firebase Auth/Google Sign-In, Retrofit REST Client, cơ chế Gacha & đóng gói Release APK. | [@trongnghiadev3008-create](https://github.com/trongnghiadev3008-create) |
-| **2** | **Trần Cao Thịnh** | `066206014460` | **UI/UX Designer & Web Admin Frontend Engineer**<br>Thiết kế hệ thống giao diện Luxury Dark & Gold trên Figma, phát triển trang quản trị React 18 + TypeScript + Tailwind CSS + Recharts và triển khai lên Vercel. | [@cthinh06](https://github.com/cthinh06) |
-| **3** | **Trần Quốc Kha** | `074206003186` | **Backend, Database Engineer & QA/Documentation**<br>Xây dựng RESTful API Node.js/Express/Prisma, thiết kế CSDL Neon PostgreSQL, chuẩn hóa bộ dữ liệu 365 món ăn Việt Nam, triển khai Render, kiểm thử tích hợp & biên soạn báo cáo. | [@tranquockha](https://github.com/trongnghiadev3008-create/HomNayAnGi-FullStack/graphs/contributors) |
+| **1** | **Lương Trọng Nghĩa** | `087206014598` | **Nhóm trưởng • Full-Stack Architect, Mobile & Web Admin Developer**<br>Thiết kế kiến trúc tổng thể 3 tầng & UI/UX Figma; phát triển trọn bộ ứng dụng Android (Kotlin/Jetpack Compose, Firebase Auth/Google Sign-In, Retrofit REST Client, cơ chế Gacha Loot Box, đóng gói Release APK); phát triển cổng quản trị Web Admin (React 18 + TypeScript + Tailwind CSS + Recharts, triển khai Vercel); thiết kế CSDL PostgreSQL, chuẩn hóa bộ dữ liệu 365 món ăn Việt Nam & biên soạn báo cáo LaTeX. | [@trongnghiadev3008-create](https://github.com/trongnghiadev3008-create) |
+| **2** | **Trần Cao Thịnh** | `066206014460` | **Backend API Engineer & Presentation Lead**<br>Xây dựng và triển khai hệ thống RESTful API trên nền tảng Node.js/Express/Prisma lên Render Cloud; thiết kế bộ Slide thuyết trình đồ án và chuẩn bị kịch bản demo. | [@cthinh06](https://github.com/cthinh06) |
+| **3** | **Trần Quốc Kha** | `074206003186` | — | [@tranquockha](https://github.com/tranquockha) |
 
 ---
 
