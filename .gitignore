@@ -1,0 +1,27 @@
+# Dependencies & Build outputs
+node_modules/
+dist/
+dist-ssr/
+build/
+app/build/
+
+# Android & Gradle & IDE
+.gradle/
+.idea/
+.kotlin/
+*.iml
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Environment variables & Secrets
+.env
+.env.*
+!.env.example
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
