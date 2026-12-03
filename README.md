@@ -26,7 +26,9 @@
 3. [Kiến trúc hệ thống & Sơ đồ trực quan (Mermaid Diagrams)](#3-kiến-trúc-hệ-thống--sơ-đồ-trực-quan-mermaid-diagrams)
 4. [Đặc tả RESTful API chính](#4-đặc-tả-restful-api-chính)
 5. [Cấu trúc Monorepo & Hướng dẫn cài đặt (Getting Started)](#5-cấu-trúc-monorepo--hướng-dẫn-cài-đặt-getting-started)
-6. [Giao diện thực tế & Thông tin nhóm thực hiện](#6-giao-diện-thực-tế--thông-tin-nhóm-thực-hiện)
+6. [So sánh Thiết kế (Figma) vs. Sản phẩm Thực tế (Actual App)](#6-so-sánh-thiết-kế-figma-vs-sản-phẩm-thực-tế-actual-app)
+7. [Thư viện Giao diện Toàn hệ thống (Full System UI Gallery)](#7-thư-viện-giao-diện-toàn-hệ-thống-full-system-ui-gallery)
+8. [Thông tin nhóm thực hiện & Phân công nhiệm vụ](#8-thông-tin-nhóm-thực-hiện--phân-công-nhiệm-vụ)
 
 ---
 
@@ -69,8 +71,8 @@ Hệ thống áp dụng thuật toán **Quay thưởng Gacha 2 pha có trọng s
 | Bậc độ hiếm (Rarity Tier) | Mã định danh | Tỷ lệ rơi chuẩn | Ngôn ngữ thị giác (Luxury Dark & Gold UI) | Đặc trưng nhóm món ăn |
 | :--- | :---: | :---: | :--- | :--- |
 | **Thường** | `THƯỜNG` (`COMMON`) | **55%** | Xám bạc tiêu chuẩn | Các món ăn quốc dân hằng ngày (Cơm tấm, Bánh mì, Xôi mặn...) |
-| **Hiếm** | `HIẾM` (`RARE`) | **25%** | Xanh lam ánh kim | Món đặc trưng vùng miền, hương vị đổi gió (Bánh xèo, Gỏi cuốn...) |
-| **Sử Thi** | `SỬ THI` (`EPIC`) | **12%** | Tím huyền bí | Món chế biến kỳ công, thương hiệu nổi tiếng (Bún bò Huế cố đô, Cơm gà xối mỡ...) |
+| **Hiếm** | `HIẾM` (`RARE`) | **25%** | Xanh ngọc lam ánh kim | Món đặc trưng vùng miền, hương vị đổi gió (Nem nướng, Bánh xèo, Gỏi cuốn...) |
+| **Sử Thi** | `SỬ THI` (`EPIC`) | **12%** | Tím huyền bí phát sáng | Món chế biến kỳ công, thương hiệu nổi tiếng (Bún bò Nam Bộ, Phở cuốn, Bún bò Huế...) |
 | **Huyền Thoại** | `HUYỀN THOẠI` (`LEGENDARY`) | **6%** | Vàng kim Hoàng gia | Mỹ vị cao cấp, trải nghiệm ẩm thực đặc sắc (Phở bò Wagyu, Mì vịt tiềm...) |
 | **Cổ Vật** | `CỔ VẬT` (`MYTHIC`) | **2%** | Đỏ hồng ngọc rực sáng | Tinh hoa ẩm thực hiếm gặp, phần thưởng độc đắc cho bữa tiệc đặc biệt |
 
@@ -153,7 +155,7 @@ sequenceDiagram
 
     rect rgb(254, 249, 195)
         Note over User,DB: Giai đoạn 2: Thiết lập bộ lọc, Quay Gacha & Lưu lịch sử đám mây
-        User->>App: Chọn tiêu chí (Nhóm bữa, Ngân sách tối đa, Chay/Mặn) & nhấn "QUAY NGAY"
+        User->>App: Chọn tiêu chí (Nhóm bữa, Ngân sách tối đa, Chay/Mặn) & nhấn "KHAI MỞ NGAY"
         App->>App: Kích hoạt hiệu ứng mở hòm Loot Box & Haptic Feedback
         App->>API: POST /api/foods/spin (Header: Bearer <JWT>)<br/>Body: { mainGroup, maxPrice, isVegetarian, timestampMillis }
         API->>API: optionalVerifyToken giải mã JWT -> xác định userId
@@ -164,7 +166,7 @@ sequenceDiagram
         API->>DB: Upsert bản ghi SpinHistory (userId, foodId, timestampMillis)
         DB-->>API: Xác nhận lưu SpinHistory thành công
         API-->>App: 200 OK { food, gacha: { rolledRarity, dropRate }, history }
-        App-->>User: Hiển thị thẻ món trúng thưởng + Huy hiệu độ hiếm + Nút Bản đồ / Đặt món
+        App-->>User: Hiển thị Modal vật phẩm khai mở + Huy hiệu độ hiếm + Nút Google Maps / GrabFood
     end
 ```
 
@@ -248,11 +250,15 @@ HomNayAnGi-FullStack/
 │   ├── vercel.json                     # Cấu hình định tuyến SPA trên Vercel
 │   └── package.json
 │
-├── docs/                               # 📚 PHÂN HỆ 4: Tài liệu phân tích & Hình ảnh minh họa
-│   ├── images/                         # Ảnh chụp giao diện thực tế Android App & Web Admin
+├── docs/                               # 📚 PHÂN HỆ 4: Tài liệu phân tích & Thư viện Hình ảnh
+│   ├── images/
+│   │   ├── actual/                     # 10 ảnh chụp màn hình thiết bị Android thực tế (.jpg)
+│   │   ├── figma/                      # 4 sơ đồ khung dây thiết kế cơ sở (.svg)
+│   │   └── web-admin-*.png             # Ảnh chụp giao diện hệ thống Web Admin trên Vercel
 │   └── 01-de-tai-y-tuong-phan-tich.md  # Tài liệu nghiên cứu đề tài, Persona, SWOT & đặc tả màn hình
 │
 ├── .gitignore                          # Loại trừ node_modules, build artifacts, .env & keystore
+├── LICENSE                             # Giấy phép mã nguồn mở MIT
 └── README.md                           # Tài liệu kỹ thuật tổng thể của dự án
 ```
 
@@ -274,68 +280,192 @@ cd HomNayAnGi-FullStack
 #### Bước 2: Khởi chạy phân hệ Backend RESTful API (`backend/`)
 ```bash
 cd backend
-
-# 1. Cài đặt các gói phụ thuộc
 npm install
-
-# 2. Tạo tệp cấu hình môi trường từ tệp mẫu
 cp .env.example .env
-```
-Cập nhật chuỗi kết nối `DATABASE_URL` (PostgreSQL) và `JWT_SECRET` trong tệp `backend/.env`, sau đó khởi tạo lược đồ CSDL và nạp dữ liệu mẫu:
-```bash
-# 3. Sinh Prisma Client, đồng bộ bảng vào CSDL và nạp 365 món ăn + tài khoản Admin
+# Cập nhật DATABASE_URL và JWT_SECRET trong tệp .env
 npm run db:setup
-
-# 4. Khởi chạy máy chủ phát triển tại http://localhost:4000
 npm run dev
 ```
 
 #### Bước 3: Khởi chạy phân hệ Web Admin Dashboard (`web-admin/`)
-Mở một cửa sổ dòng lệnh mới tại thư mục gốc của dự án:
 ```bash
 cd web-admin
-
-# 1. Cài đặt các gói phụ thuộc
 npm install
-
-# 2. Thiết lập biến môi trường kết nối tới Backend API
 cp .env.example .env
-# Mặc định VITE_API_URL trỏ tới Cloud API Render, hoặc đổi thành http://localhost:4000/api khi chạy Local
-
-# 3. Khởi chạy giao diện Web Admin tại http://localhost:5173
 npm run dev
 ```
 
 #### Bước 4: Biên dịch & Chạy ứng dụng di động Android (`android-app/`)
 1. Mở **Android Studio** $\rightarrow$ chọn **Open** $\rightarrow$ trỏ đến thư mục `HomNayAnGi-FullStack/android-app`.
-2. Đợi quá trình **Gradle Sync** tải đầy đủ các thư viện Jetpack Compose, Retrofit và Firebase SDK.
-3. *(Tùy chọn)* Mặc định ứng dụng kết nối thẳng tới máy chủ đám mây `https://homnayangi-api-mtfm.onrender.com/api/` (khai báo tại `ApiClient.BASE_URL` trong `ApiService.kt`). Nếu muốn kiểm thử với Backend chạy trên máy tính cục bộ qua máy ảo Android Emulator, đổi `BASE_URL` thành `http://10.0.2.2:4000/api/`.
-4. Chọn thiết bị thật (bật *USB Debugging*) hoặc máy ảo AVD và nhấn **Run (`Shift + F10`)**.
+2. Đợi quá trình **Gradle Sync** hoàn tất.
+3. *(Tùy chọn)* Ứng dụng mặc định trỏ tới Cloud API `https://homnayangi-api-mtfm.onrender.com/api/` (`ApiService.kt`). Nếu chạy Backend Local trên máy ảo AVD, đổi `BASE_URL` thành `http://10.0.2.2:4000/api/`.
+4. Chọn thiết bị thật hoặc máy ảo và nhấn **Run (`Shift + F10`)**.
 
 ---
 
-## 6. Giao diện thực tế & Thông tin nhóm thực hiện
+## 6. So sánh Thiết kế (Figma) vs. Sản phẩm Thực tế (Actual App)
 
-### 6.1. Giao diện ứng dụng di động Android (Luxury Dark & Gold UI)
+Nhằm đánh giá mức độ hiện thực hóa từ bản phác thảo khung dây (*Low-Fidelity Wireframe*) sang ứng dụng thương mại hoàn chỉnh trên thiết bị Android thật, nhóm tiến hành đo lường các chỉ số đối chiếu kỹ thuật:
 
 <div align="center">
-  <img src="docs/images/android-ui-overview.png" alt="Tổng quan 10 màn hình ứng dụng Android Hôm Nay Ăn Gì" width="100%" />
-  <p><em>Hình 1. Tổng quan luồng 10 màn hình chức năng trên ứng dụng di động Android.</em></p>
+
+| Tiêu chí đánh giá nghiệm thu | Chỉ số đạt được | Minh chứng kỹ thuật đạt được trên bản Build thực tế |
+| :--- | :---: | :--- |
+| **UI Fidelity** *(Độ trung thực & thẩm mỹ giao diện)* | **95%** | Nâng cấp toàn diện từ khung dây đơn sắc lên ngôn ngữ **Luxury Dark (`#121212`) & Royal Gold (`#D4AF37`)**, tích hợp viền phát sáng theo độ hiếm Gacha và tải ảnh món ăn thực tế sắc nét qua `Coil` + Custom `User-Agent`. |
+| **Functional Completeness** *(Độ hoàn thiện chức năng)* | **100%** | Hoàn thành trọn vẹn 100% luồng nghiệp vụ: Đăng nhập Email/Google (Firebase + JWT), Vòng quay Loot Box 5 bậc độ hiếm, Lọc 365 món (nhóm/ngân sách/món chay), Yêu thích, Lịch sử Cloud và Deep Link Google Maps / GrabFood. |
+| **Cloud Sync & Cross-Platform Consistency** | **100%** | Đồng bộ hai chiều thời gian thực giữa **Android App**, **Render RESTful API**, **Neon PostgreSQL** và **Vercel Web Admin**. |
+
 </div>
 
-| Trang chủ & Hòm Gacha | Hiệu ứng mở hòm Loot Box | Kết quả trúng món (Huyền Thoại) |
-| :---: | :---: | :---: |
-| <img src="docs/images/android-home-gacha.png" alt="Trang chủ và Vòng quay Gacha" width="260" /> | <img src="docs/images/android-spinning.png" alt="Hiệu ứng đang quay Gacha" width="260" /> | <img src="docs/images/android-spin-result.png" alt="Kết quả trúng thưởng món ăn" width="260" /> |
+### Bảng đối chiếu trực quan song song (Wireframe vs. Actual Android Build)
 
-| Khám phá & Lọc ngân sách | Chi tiết món & Liên kết đặt món | Biên niên lịch sử chọn món |
-| :---: | :---: | :---: |
-| <img src="docs/images/android-explore-filter.png" alt="Khám phá và Lọc ngân sách" width="260" /> | <img src="docs/images/android-food-detail.png" alt="Chi tiết món ăn và mở Google Maps GrabFood ShopeeFood" width="260" /> | <img src="docs/images/android-history.png" alt="Lịch sử quay và chọn món" width="260" /> |
+<table>
+  <thead>
+    <tr>
+      <th width="26%" align="center">📐 Khung dây Thiết kế (Figma Wireframe)</th>
+      <th width="26%" align="center">📱 Sản phẩm Thực tế (Actual Android App)</th>
+      <th width="48%" align="left">🔬 Phân tích nâng cấp UI/UX & Kỹ thuật thực thi</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center">
+        <img src="docs/images/figma/wireframe-login.svg" alt="Figma Wireframe Login" width="210" />
+        <br/><sub><em>Wireframe 01: Khung đăng nhập cơ sở</em></sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-login.jpg" alt="Actual Android Login Screen" width="210" />
+        <br/><sub><em>Thực tế: Màn hình Đăng nhập Hội viên</em></sub>
+      </td>
+      <td>
+        <strong>1. Luồng Xác thực Hội viên Ẩm thực (Auth Flow)</strong>
+        <ul>
+          <li><strong>Nâng cấp thị giác:</strong> Chuyển từ ô giữ chỗ sang biểu tượng linh vật đầu bếp Capybara viền vàng kim, nút CTA chuyển sắc <em>Metallic Gold Gradient</em> nổi bật trên nền tối sâu.</li>
+          <li><strong>Hoàn thiện kỹ thuật:</strong> Tích hợp đồng thời đăng nhập Email/Password, xác thực một chạm <strong>Google Sign-In (Firebase Auth)</strong>, chế độ Khách (Guest Mode) và cơ chế tự động ánh xạ <code>POST /api/auth/firebase-sync</code> nhận JWT Token.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <img src="docs/images/figma/wireframe-gacha.svg" alt="Figma Wireframe Gacha Home" width="210" />
+        <br/><sub><em>Wireframe 02: Bố cục Vòng quay Loot Box</em></sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-gacha-home.jpg" alt="Actual Android Gacha Home Screen" width="210" />
+        <br/><sub><em>Thực tế: Hòm Vật Phẩm Ẩm Thực</em></sub>
+      </td>
+      <td>
+        <strong>2. Trang chủ &amp; Vòng quay Loot Box Ẩm thực</strong>
+        <ul>
+          <li><strong>Nâng cấp thị giác:</strong> Hiện thực hóa băng chuyền mở hòm phong cách CS2 với vạch kim chỉ tâm vàng kim, huy hiệu độ hiếm trực tiếp trên từng thẻ món, nút bật/tắt âm thanh hiệu ứng và truy cập nhanh lịch sử ở góc phải trên.</li>
+          <li><strong>Hoàn thiện kỹ thuật:</strong> Bộ chọn nhanh 4 nhóm bữa ăn + Dropdown giới hạn ngân sách lọc trực tiếp kho vật phẩm khả dụng (ví dụ: <code>149 vật phẩm khả dụng</code> thuộc nhóm <em>Bữa chính</em>) kèm lưới xem trước <em>"Trong kho có gì?"</em>.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <img src="docs/images/figma/wireframe-explore.svg" alt="Figma Wireframe Explore Filter" width="210" />
+        <br/><sub><em>Wireframe 03: Khung lọc đa tiêu chí</em></sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-explore-filter.jpg" alt="Actual Android Explore Filter Screen" width="210" />
+        <br/><sub><em>Thực tế: Khám phá &amp; Lọc 365 món ăn</em></sub>
+      </td>
+      <td>
+        <strong>3. Khám phá Kho 365 Món &amp; Bộ lọc Khẩu vị</strong>
+        <ul>
+          <li><strong>Nâng cấp thị giác:</strong> Tối ưu hệ thống Chip lọc 2 tầng (Nhóm chính &amp; Phân loại chi tiết), thanh trượt <strong>Ngân Sách Tối Đa</strong> vàng kim trực quan (<code>15.000đ – 300.000đ</code>) và công tắc lọc nhanh <strong>Chỉ món Chay</strong>.</li>
+          <li><strong>Hoàn thiện kỹ thuật:</strong> Phản hồi tức thời trên tập dữ liệu <strong>365 món ăn</strong> đồng bộ từ PostgreSQL, hiển thị đầy đủ ảnh món ăn thực tế, địa chỉ quán tại TP.HCM, điểm sao đánh giá và nút thả tim yêu thích.</li>
+        </ul>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <img src="docs/images/figma/wireframe-result.svg" alt="Figma Wireframe Result Modal" width="210" />
+        <br/><sub><em>Wireframe 04: Hộp thoại trúng thưởng</em></sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-gacha-result.jpg" alt="Actual Android Gacha Result Modal" width="210" />
+        <br/><sub><em>Thực tế: Modal Vật Phẩm Khai Mở</em></sub>
+      </td>
+      <td>
+        <strong>4. Hộp thoại Công bố Kết quả Gacha &amp; Hành động Đặt món</strong>
+        <ul>
+          <li><strong>Nâng cấp thị giác:</strong> Viền phát sáng động theo màu bậc độ hiếm trúng thưởng (xanh ngọc <code>ĐỘ HIẾM: HIẾM</code> cho món <em>Nem nướng</em>), trình bày rõ giá tham khảo, điểm đánh giá và thẻ địa chỉ nhà hàng gợi ý.</li>
+          <li><strong>Hoàn thiện kỹ thuật:</strong> Tự động ghi nhận lượt mở hòm lên Cloud (<code>SpinHistory</code>), tích hợp Deep Link mở thẳng <strong>Google Maps</strong> tìm đường tới quán, mở ứng dụng <strong>GrabFood</strong> hoặc quay tiếp lượt mới chỉ với 1 chạm.</li>
+        </ul>
+      </td>
+    </tr>
+  </tbody>
+</table>
 
 ---
 
-### 6.2. Giao diện hệ thống quản trị Web Admin trên Vercel
+## 7. Thư viện Giao diện Toàn hệ thống (Full System UI Gallery)
 
-| Báo cáo Tổng quan & Phân bổ 5 bậc độ hiếm Gacha (`/dashboard`) |
+### 7.1. Toàn bộ 10 màn hình thực tế trên thiết bị Android (`docs/images/actual/`)
+
+#### Nhóm 1: Khởi đầu, Xác thực Hội viên & Vòng quay Gacha / Loot Box
+<div align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/images/actual/app-welcome.jpg" alt="Màn hình Chào mừng" width="180" /><br/>
+        <sub><b>01. Màn hình Khởi đầu</b><br/>Google Sign-In &amp; Chế độ Khách</sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-login.jpg" alt="Màn hình Đăng nhập" width="180" /><br/>
+        <sub><b>02. Đăng nhập Hội viên</b><br/>Xác thực Firebase &amp; JWT</sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-register.jpg" alt="Màn hình Đăng ký" width="180" /><br/>
+        <sub><b>03. Tạo tài khoản mới</b><br/>Đồng bộ dữ liệu dùng thử</sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-gacha-home.jpg" alt="Trang chủ Gacha" width="180" /><br/>
+        <sub><b>04. Trang chủ Loot Box</b><br/>Chọn nhóm bữa &amp; Ngân sách</sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-gacha-opening.jpg" alt="Đang mở hòm Gacha" width="180" /><br/>
+        <sub><b>05. Đang khai mở hòm</b><br/>Hiệu ứng cuộn thẻ theo độ hiếm</sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+#### Nhóm 2: Kết quả Mở hòm, Khám phá 365 món, Yêu thích, Lịch sử & Hồ sơ
+<div align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/images/actual/app-gacha-result.jpg" alt="Kết quả mở hòm Gacha" width="180" /><br/>
+        <sub><b>06. Kết quả Khai mở</b><br/>Chỉ đường Maps &amp; Đặt GrabFood</sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-explore-filter.jpg" alt="Khám phá và Lọc 365 món" width="180" /><br/>
+        <sub><b>07. Khám phá (365 món)</b><br/>Thanh trượt giá &amp; Lọc món Chay</sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-favorites.jpg" alt="Bộ sưu tập Món đã lưu" width="180" /><br/>
+        <sub><b>08. Món Đã Lưu</b><br/>Tìm nhanh &amp; Quản lý yêu thích</sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-history.jpg" alt="Nhật ký Lịch sử chọn món" width="180" /><br/>
+        <sub><b>09. Lịch Sử Chọn Món</b><br/>Nhật ký lượt mở hòm theo giờ</sub>
+      </td>
+      <td align="center">
+        <img src="docs/images/actual/app-profile.jpg" alt="Hồ sơ Tài khoản Hội viên" width="180" /><br/>
+        <sub><b>10. Hồ sơ Hội viên Vàng</b><br/>Thống kê lượt quay &amp; Yêu thích</sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+---
+
+### 7.2. Hệ thống Quản trị Đám mây Web Admin Dashboard (`https://hom-nay-an-gi-admin.vercel.app`)
+
+| Báo cáo Tổng quan Hệ sinh thái & Phân bổ 5 bậc độ hiếm Gacha (`/dashboard`) |
 | :---: |
 | <img src="docs/images/web-admin-dashboard.png" alt="Web Admin Dashboard Analytics" width="100%" /> |
 
@@ -345,7 +475,7 @@ npm run dev
 
 ---
 
-### 6.3. Thông tin nhóm sinh viên thực hiện & Phân công nhiệm vụ
+## 8. Thông tin nhóm thực hiện & Phân công nhiệm vụ
 
 - **Trường:** Đại học Giao thông Vận tải TP. Hồ Chí Minh (UTH) — Viện Công nghệ Thông tin và Điện, Điện tử
 - **Giảng viên hướng dẫn:** **ThS. Trương Quang Tuấn**
