@@ -68,6 +68,7 @@ object FoodRepository {
     private const val KEY_DEFAULT_BUDGET = "default_budget"
     private const val KEY_LOCAL_GUEST_ACTIVE = "is_local_guest_active"
     private const val KEY_LOCAL_GUEST_UID = "local_guest_uid"
+    private const val KEY_CACHED_FOODS_JSON = "cached_foods_api_json_v1"
     private const val CACHED_FOODS_FILE = "cached_foods_v1.json"
 
     private val gson = Gson()
@@ -326,29 +327,47 @@ object FoodRepository {
 
     private fun saveCachedFoodsToDisk(context: Context, foods: List<Food>) {
         try {
+            val serialized = gson.toJson(foods)
             val cacheFile = File(context.filesDir, CACHED_FOODS_FILE)
             val tmpFile = File(context.filesDir, "$CACHED_FOODS_FILE.tmp")
-            tmpFile.writeText(gson.toJson(foods), Charsets.UTF_8)
+            tmpFile.writeText(serialized, Charsets.UTF_8)
             if (!tmpFile.renameTo(cacheFile)) {
                 tmpFile.copyTo(cacheFile, overwrite = true)
                 tmpFile.delete()
             }
+            val sp = prefs ?: context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            sp.edit().putString(KEY_CACHED_FOODS_JSON, serialized).apply()
         } catch (e: Exception) {
-            Log.w(TAG, "Failed saving cached foods to disk: ${e.message}")
+            Log.w(TAG, "Failed saving cached foods to disk/prefs: ${e.message}")
         }
     }
 
     private fun loadCachedFoodsFromDisk(context: Context): List<Food> {
-        return try {
+        val listType = object : TypeToken<List<Food>>() {}.type
+        // 1. Try local file cache first
+        try {
             val cacheFile = File(context.filesDir, CACHED_FOODS_FILE)
-            if (!cacheFile.exists()) return emptyList()
-            val jsonString = cacheFile.readText(Charsets.UTF_8)
-            if (jsonString.isBlank()) return emptyList()
-            val listType = object : TypeToken<List<Food>>() {}.type
+            if (cacheFile.exists()) {
+                val jsonString = cacheFile.readText(Charsets.UTF_8)
+                if (jsonString.isNotBlank()) {
+                    val loaded: List<Food> = gson.fromJson(jsonString, listType) ?: emptyList()
+                    if (loaded.isNotEmpty()) {
+                        return loaded.map { it.copy(mainGroup = normalizeMainGroup(it.mainGroup)) }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed reading cached foods from disk: ${e.message}")
+        }
+        // 2. Fallback to SharedPreferences cache
+        return try {
+            val sp = prefs ?: context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val jsonString = sp.getString(KEY_CACHED_FOODS_JSON, null)
+            if (jsonString.isNullOrBlank()) return emptyList()
             val loaded: List<Food> = gson.fromJson(jsonString, listType) ?: emptyList()
             loaded.map { it.copy(mainGroup = normalizeMainGroup(it.mainGroup)) }
         } catch (e: Exception) {
-            Log.w(TAG, "Failed reading cached foods from disk: ${e.message}")
+            Log.w(TAG, "Failed reading cached foods from SharedPreferences: ${e.message}")
             emptyList()
         }
     }
