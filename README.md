@@ -131,7 +131,9 @@ flowchart TB
 
 ### 3.3. Biểu đồ 2: Sơ đồ tuần tự luồng quay Gacha & đồng bộ lịch sử Cloud (`sequenceDiagram`)
 
-![Uploading Gemini_Generated_Image_y4x6lay4x6lay4x6.png…]()
+<p align="center">
+  <img src="docs/images/sequence-gacha.jpg" alt="Sơ đồ tuần tự luồng quay Gacha" width="95%" />
+</p>
 
 
 ## 4. Đặc tả RESTful API chính
