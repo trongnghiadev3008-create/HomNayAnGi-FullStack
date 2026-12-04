@@ -132,7 +132,7 @@ flowchart TB
 ### 3.3. Biểu đồ 2: Sơ đồ tuần tự luồng quay Gacha & đồng bộ lịch sử Cloud (`sequenceDiagram`)
 
 <p align="center">
-  <img src="docs/images/sequence-gacha.jpg" alt="Sơ đồ tuần tự luồng quay Gacha" width="95%" />
+  <img src="docs/images/sequence-gacha.png" alt="Sơ đồ tuần tự luồng quay Gacha" width="95%" />
 </p>
 
 
