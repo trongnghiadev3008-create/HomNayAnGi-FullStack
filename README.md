@@ -131,46 +131,8 @@ flowchart TB
 
 ### 3.3. Biểu đồ 2: Sơ đồ tuần tự luồng quay Gacha & đồng bộ lịch sử Cloud (`sequenceDiagram`)
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as 👤 Người dùng Android
-    participant App as 📱 Android App<br/>(Compose + Retrofit)
-    participant FB as 🔐 Firebase Auth
-    participant API as ⚙️ Render Express API<br/>(/api/auth & /api/foods)
-    participant Engine as 🎲 Server Gacha Engine<br/>(Prisma ORM)
-    participant DB as 🐘 Neon PostgreSQL
+![Uploading Gemini_Generated_Image_y4x6lay4x6lay4x6.png…]()
 
-    rect rgb(240, 249, 255)
-        Note over User,DB: Giai đoạn 1: Đăng nhập & Đồng bộ định danh Cloud
-        User->>App: Chọn Đăng nhập bằng Google (Google Sign-In)
-        App->>FB: Xác thực thông tin tài khoản Google
-        FB-->>App: Trả về FirebaseUser (firebaseUid, email, displayName)
-        App->>API: POST /api/auth/firebase-sync { firebaseUid, email, name }
-        API->>DB: Upsert bản ghi User & ánh xạ firebaseUid
-        DB-->>API: Trả về thông tin User (id, role)
-        API-->>App: 200 OK { token: JWT, user }
-        App->>App: Lưu JWT vào TokenManager (AuthInterceptor)
-    end
-
-    rect rgb(254, 249, 195)
-        Note over User,DB: Giai đoạn 2: Thiết lập bộ lọc, Quay Gacha & Lưu lịch sử đám mây
-        User->>App: Chọn tiêu chí (Nhóm bữa, Ngân sách tối đa, Chay/Mặn) & nhấn "KHAI MỞ NGAY"
-        App->>App: Kích hoạt hiệu ứng mở hòm Loot Box & Haptic Feedback
-        App->>API: POST /api/foods/spin (Header: Bearer <JWT>)<br/>Body: { mainGroup, maxPrice, isVegetarian, timestampMillis }
-        API->>API: optionalVerifyToken giải mã JWT -> xác định userId
-        API->>Engine: Truy vấn tập món ăn ứng viên thỏa mãn bộ lọc
-        Engine->>DB: SELECT * FROM "Food" WHERE price <= maxPrice AND ...
-        DB-->>Engine: Danh sách ứng viên hợp lệ
-        Engine->>Engine: Pha 1: Quay bậc độ hiếm (55/25/12/6/2%)<br/>Pha 2: Rút ngẫu nhiên 1 món trong bậc trúng thưởng
-        API->>DB: Upsert bản ghi SpinHistory (userId, foodId, timestampMillis)
-        DB-->>API: Xác nhận lưu SpinHistory thành công
-        API-->>App: 200 OK { food, gacha: { rolledRarity, dropRate }, history }
-        App-->>User: Hiển thị Modal vật phẩm khai mở + Huy hiệu độ hiếm + Nút Google Maps / GrabFood
-    end
-```
-
----
 
 ## 4. Đặc tả RESTful API chính
 
