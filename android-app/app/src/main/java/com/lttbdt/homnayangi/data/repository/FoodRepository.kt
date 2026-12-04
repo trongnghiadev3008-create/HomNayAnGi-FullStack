@@ -9,7 +9,6 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.lttbdt.homnayangi.data.model.Food
-import com.lttbdt.homnayangi.data.model.Restaurant
 import com.lttbdt.homnayangi.data.model.SpinHistoryItem
 import com.lttbdt.homnayangi.data.model.normalizeMainGroup
 import com.lttbdt.homnayangi.data.remote.ApiClient
@@ -31,6 +30,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -68,10 +68,12 @@ object FoodRepository {
     private const val KEY_DEFAULT_BUDGET = "default_budget"
     private const val KEY_LOCAL_GUEST_ACTIVE = "is_local_guest_active"
     private const val KEY_LOCAL_GUEST_UID = "local_guest_uid"
+    private const val CACHED_FOODS_FILE = "cached_foods_v1.json"
 
     private val gson = Gson()
     private val repoScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val authMutex = Mutex()
+    private val foodsRefreshMutex = Mutex()
     private val initStarted = AtomicBoolean(false)
 
     @Volatile
@@ -85,6 +87,9 @@ object FoodRepository {
 
     @Volatile
     private var hasCompletedInitialBackendSync: Boolean = false
+
+    @Volatile
+    private var hasAuthoritativeFoodsLoaded: Boolean = false
 
     private val _foods = MutableStateFlow<List<Food>>(emptyList())
     val foods: StateFlow<List<Food>> = _foods.asStateFlow()
@@ -162,9 +167,21 @@ object FoodRepository {
             prefs = sp
             isLocalGuestActiveCached = sp.getBoolean(KEY_LOCAL_GUEST_ACTIVE, false)
 
-            // 1. Load local assets/foods.json on Dispatchers.IO
+            // 1. Load local server-cached foods first (if available), otherwise fallback to assets/foods.json
             if (_foods.value.isEmpty()) {
-                _foods.value = loadFoodsFromAssets(appContext)
+                val cachedServerFoods = loadCachedFoodsFromDisk(appContext)
+                if (cachedServerFoods.isNotEmpty()) {
+                    hasAuthoritativeFoodsLoaded = true
+                    _foods.value = cachedServerFoods
+                    Log.d(TAG, "Loaded ${cachedServerFoods.size} foods from local server cache")
+                } else {
+                    _foods.value = loadFoodsFromAssets(appContext)
+                }
+            }
+
+            // 1b. Kick off live GET /api/foods immediately in parallel so UI gets latest Server data right away
+            launch {
+                refreshFoodsInternal(appContext)
             }
 
             // 2. Load favorites on Dispatchers.IO
@@ -208,13 +225,17 @@ object FoodRepository {
                 }
             }
 
-            // 5. Fetch live foods from Backend REST API -> Firestore -> assets/foods.json
-            refreshFoodsInternal(appContext)
+            // 5. Ensure latest live foods from Backend REST API are synced
+            if (!hasAuthoritativeFoodsLoaded) {
+                refreshFoodsInternal(appContext)
+            }
         }
     }
 
     fun ensureSyncedOnScreenOpen() {
         repoScope.launch(Dispatchers.IO) {
+            refreshFoodsInternal(appContextRef)
+
             val currentFirebaseUser = FirebaseAuth.getInstance().currentUser
             if (currentFirebaseUser == null && !isLocalGuestActiveCached) return@launch
 
@@ -225,7 +246,6 @@ object FoodRepository {
                 )
                 if (authed) {
                     syncFavoritesAndHistoryWithBackend(currentFirebaseUser)
-                    refreshFoodsInternal(appContextRef)
                 }
             }
         }
@@ -237,83 +257,99 @@ object FoodRepository {
         }
     }
 
-    private suspend fun refreshFoodsInternal(context: Context? = appContextRef) {
-        // 1. Try Backend REST API: GET /api/foods
+    /**
+     * Fetches the food catalog with strict priority:
+     * 1. Backend REST API `GET /api/foods` (Single Source of Truth) -> overwrites local disk cache & memory.
+     * 2. Local persistent cache (`cached_foods_v1.json`) from the last successful `GET /api/foods`.
+     * 3. Bundled `assets/foods.json` ONLY when no server/cached data has ever been loaded.
+     * Static `assets/foods.json` or legacy Firestore data will NEVER overwrite Server data.
+     */
+    private suspend fun refreshFoodsInternal(context: Context? = appContextRef) = foodsRefreshMutex.withLock {
+        val ctx = context ?: appContextRef
+
+        // 1. Always prioritize Backend REST API: GET /api/foods (Single Source of Truth)
         val backendFoods = try {
             val response = ApiClient.apiService.getFoods()
             if (response.isSuccessful) {
                 ApiClient.parseFoodsResponse(response.body())
             } else {
+                Log.w(TAG, "Backend GET /api/foods returned HTTP ${response.code()}")
                 emptyList()
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Backend GET /api/foods unreachable, falling back: ${e.message}")
+            Log.w(TAG, "Backend GET /api/foods unreachable: ${e.message}")
             emptyList()
         }
 
         if (backendFoods.isNotEmpty()) {
+            hasAuthoritativeFoodsLoaded = true
             _foods.value = backendFoods
+            if (ctx != null) {
+                saveCachedFoodsToDisk(ctx, backendFoods)
+            }
             val foodMap = backendFoods.associateBy { it.id }
             if (_spinHistory.value.isNotEmpty()) {
-                _spinHistory.value = _spinHistory.value.map { item ->
+                val updatedHistory = _spinHistory.value.map { item ->
                     val freshFood = foodMap[item.food.id]
                     if (freshFood != null) item.copy(food = freshFood) else item
                 }
+                _spinHistory.value = updatedHistory
+                saveHistoryToPrefsInternal(updatedHistory)
             }
-            Log.d(TAG, "Loaded ${backendFoods.size} foods from Backend REST API")
-            return
+            Log.d(TAG, "Loaded & cached ${backendFoods.size} authoritative foods from GET /api/foods")
+            return@withLock
         }
 
-        // 2. Fallback to Cloud Firestore ("foods" collection)
-        val firestoreFoods = try {
-            val snapshot = FirebaseFirestore.getInstance()
-                .collection("foods")
-                .get()
-                .await()
-            snapshot.documents.mapNotNull { doc ->
-                try {
-                    val restMap = doc.get("restaurant") as? Map<*, *>
-                    val restaurant = Restaurant(
-                        name = (restMap?.get("name") as? String)
-                            ?: doc.getString("restaurantName").orEmpty().ifBlank { "Quán Ngon Sài Gòn" },
-                        address = (restMap?.get("address") as? String)
-                            ?: doc.getString("restaurantAddress").orEmpty().ifBlank { "TP. Hồ Chí Minh" },
-                        lat = (restMap?.get("lat") as? Number)?.toDouble() ?: 10.7769,
-                        lng = (restMap?.get("lng") as? Number)?.toDouble() ?: 106.7009
-                    )
-                    val name = doc.getString("name").orEmpty()
-                    if (name.isBlank()) return@mapNotNull null
-                    Food(
-                        id = doc.getString("id")?.takeIf { it.isNotBlank() } ?: doc.id,
-                        name = name,
-                        price = (doc.getLong("price") ?: 35000L).toInt(),
-                        mainGroup = normalizeMainGroup(doc.getString("mainGroup")),
-                        subCategory = doc.getString("subCategory").orEmpty(),
-                        rarity = doc.getString("rarity").orEmpty().ifBlank { "THƯỜNG" },
-                        isVegetarian = doc.getBoolean("isVegetarian") ?: false,
-                        rating = doc.getDouble("rating") ?: 4.8,
-                        description = doc.getString("description").orEmpty(),
-                        imageUrl = (doc.getString("imageUrl") ?: doc.getString("image_url")).orEmpty().trim(),
-                        restaurant = restaurant
-                    )
-                } catch (_: Exception) {
-                    null
-                }
+        // If authoritative Server data (live or cached from Server) is already in memory, NEVER overwrite it!
+        if (hasAuthoritativeFoodsLoaded && _foods.value.isNotEmpty()) {
+            Log.d(TAG, "Keeping existing authoritative Server foods (${_foods.value.size} items)")
+            return@withLock
+        }
+
+        // 2. Fallback to local disk cache of previous GET /api/foods response
+        if (ctx != null) {
+            val cachedFoods = loadCachedFoodsFromDisk(ctx)
+            if (cachedFoods.isNotEmpty()) {
+                hasAuthoritativeFoodsLoaded = true
+                _foods.value = cachedFoods
+                Log.d(TAG, "Fallback to ${cachedFoods.size} foods from local server disk cache")
+                return@withLock
+            }
+        }
+
+        // 3. Final offline-only fallback to bundled assets/foods.json (only if _foods is still empty)
+        if (_foods.value.isEmpty() && ctx != null) {
+            _foods.value = loadFoodsFromAssets(ctx)
+            Log.d(TAG, "Fallback to ${_foods.value.size} foods from bundled assets/foods.json")
+        }
+    }
+
+    private fun saveCachedFoodsToDisk(context: Context, foods: List<Food>) {
+        try {
+            val cacheFile = File(context.filesDir, CACHED_FOODS_FILE)
+            val tmpFile = File(context.filesDir, "$CACHED_FOODS_FILE.tmp")
+            tmpFile.writeText(gson.toJson(foods), Charsets.UTF_8)
+            if (!tmpFile.renameTo(cacheFile)) {
+                tmpFile.copyTo(cacheFile, overwrite = true)
+                tmpFile.delete()
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Firestore fallback unavailable, using assets/foods.json: ${e.message}")
+            Log.w(TAG, "Failed saving cached foods to disk: ${e.message}")
+        }
+    }
+
+    private fun loadCachedFoodsFromDisk(context: Context): List<Food> {
+        return try {
+            val cacheFile = File(context.filesDir, CACHED_FOODS_FILE)
+            if (!cacheFile.exists()) return emptyList()
+            val jsonString = cacheFile.readText(Charsets.UTF_8)
+            if (jsonString.isBlank()) return emptyList()
+            val listType = object : TypeToken<List<Food>>() {}.type
+            val loaded: List<Food> = gson.fromJson(jsonString, listType) ?: emptyList()
+            loaded.map { it.copy(mainGroup = normalizeMainGroup(it.mainGroup)) }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed reading cached foods from disk: ${e.message}")
             emptyList()
-        }
-
-        if (firestoreFoods.isNotEmpty()) {
-            _foods.value = firestoreFoods
-            Log.d(TAG, "Loaded ${firestoreFoods.size} foods from Firestore")
-            return
-        }
-
-        // 3. Fallback to local assets/foods.json
-        if (_foods.value.isEmpty() && context != null) {
-            _foods.value = loadFoodsFromAssets(context)
         }
     }
 
@@ -627,8 +663,8 @@ object FoodRepository {
             )
             if (authed) {
                 syncFavoritesAndHistoryWithBackend(firebaseUser)
-                refreshFoodsInternal(appContextRef)
             }
+            refreshFoodsInternal(appContextRef)
         }
     }
 
